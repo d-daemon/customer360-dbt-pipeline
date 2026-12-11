@@ -86,7 +86,7 @@ uv sync --locked
 uv run dbt build --profiles-dir . --vars '{as_of_date: "2025-01-31"}'
 ```
 
->[!CAUTION] Caution
+>[!CAUTION]
 >Running the following command will replace the CSV files in `seeds/`.
 
 To generate the sample data, run:
