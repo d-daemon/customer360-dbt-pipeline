@@ -12,7 +12,7 @@ a data product using dbt.
 The theme of the data is retail banking customers and applying business logic
 on a customer's demographic, accounts, and transaction data.
 
->[!Note] Note
+>[!Note]
 >Banks are complex with convoluted rules and processes.
 >This demo "attempts" to illustrate and codify some of these rules.
 
