@@ -1,0 +1,8 @@
+customer360:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: target/customer360.duckdb
+      schema: main
+      threads: 4

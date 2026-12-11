@@ -1,0 +1,110 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "wallet_transaction_id",
+        "type": "STRING",
+        "mode": "REQUIRED",
+        "description": "Unique identifier for the e-wallet transaction"
+    },
+    {
+        "name": "wallet_account_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Foreign key linking to raw_ewallet_account"
+    },
+    {
+        "name": "wallet_customer_id",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Foreign key linking to raw_ewallet_customer"
+    },
+    {
+        "name": "transaction_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Exact UTC timestamp when the transaction occurred"
+    },
+    {
+        "name": "settlement_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the transaction settled"
+    },
+    {
+        "name": "transaction_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Transaction type (e.g., TOP_UP, P2P_TRANSFER, MERCHANT_QR, CASH_OUT, REFUND, FEE)"
+    },
+    {
+        "name": "debit_credit_indicator",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "DR (outflow from wallet) or CR (inflow to wallet)"
+    },
+    {
+        "name": "amount",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Transaction amount in wallet currency"
+    },
+    {
+        "name": "fee_amount",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Fee charged on the transaction, if any"
+    },
+    {
+        "name": "currency_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 4217 3-letter currency code"
+    },
+    {
+        "name": "funding_source_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Source or rail used (e.g., WALLET_BALANCE, BANK_TRANSFER, DEBIT_CARD, FPS)"
+    },
+    {
+        "name": "counterparty_id",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Identifier for recipient, merchant, or funding source"
+    },
+    {
+        "name": "merchant_category_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "4-digit ISO 18245 MCC for merchant payments"
+    },
+    {
+        "name": "transaction_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Transaction status (e.g., PENDING, COMPLETED, FAILED, REVERSED)"
+    },
+    {
+        "name": "customer_initiated_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "True only when the transaction was initiated by a customer"
+    },
+    {
+        "name": "device_id",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Identifier of the device used to initiate the transaction"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]

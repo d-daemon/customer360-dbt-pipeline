@@ -1,0 +1,110 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "transaction_id",
+        "type": "STRING",
+        "mode": "REQUIRED",
+        "description": "Unique identifier for the transaction"
+    },
+    {
+        "name": "account_number",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Foreign key linking to raw_account"
+    },
+    {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Foreign key linking to raw_customer"
+    },
+    {
+        "name": "product_code",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Product code associated with the account"
+    },
+    {
+        "name": "transaction_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Exact UTC date and time the transaction occurred"
+    },
+    {
+        "name": "posting_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the transaction posted to the ledger"
+    },
+    {
+        "name": "transaction_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Category such as TRANSFER, CARD_PAYMENT, ATM, FEE, INTEREST"
+    },
+    {
+        "name": "debit_credit_indicator",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "DR (Debit / outflow) or CR (Credit / inflow)"
+    },
+    {
+        "name": "amount",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Transaction amount in account currency"
+    },
+    {
+        "name": "currency_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 4217 3-letter currency code (e.g., HKD, USD)"
+    },
+    {
+        "name": "channel",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Origination channel (e.g., MOBILE, WEB, BRANCH, ATM, POS)"
+    },
+    {
+        "name": "merchant_name",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Counterparty or merchant name"
+    },
+    {
+        "name": "merchant_category_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "4-digit ISO 18245 MCC"
+    },
+    {
+        "name": "transaction_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Status such as PENDING, POSTED, REVERSED, FAILED"
+    },
+    {
+        "name": "customer_initiated_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "True only when the transaction was initiated by a customer, not by the bank"
+    },
+    {
+        "name": "description",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Raw narrative or memo text"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]

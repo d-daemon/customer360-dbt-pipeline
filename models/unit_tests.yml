@@ -1,0 +1,252 @@
+version: 2
+
+unit_tests:
+  - name: latest_snapshot_respects_assessment_date
+    model: stg_customers
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('raw_customer')
+        format: sql
+        rows: |
+          select * from (values
+            (1, date '2024-01-01'),
+            (1, date '2025-01-31'),
+            (1, date '2025-02-01'),
+            (2, date '2025-02-01')
+          ) as snapshots(customer_id, image_date)
+    expect:
+      rows:
+        - {customer_id: 1, image_date: '2025-01-31'}
+
+  - name: customer_eligibility_boundaries
+    model: int_customer_eligibility
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('stg_customers')
+        format: sql
+        rows: |
+          select * from (values
+            (1, 'ID', date '2007-01-31', false, 'RETAIL', 'INDIVIDUAL', null),
+            (2, 'ID', date '2007-02-01', false, 'RETAIL', 'INDIVIDUAL', null),
+            (3, null, date '1980-01-01', false, 'RETAIL', 'INDIVIDUAL', null),
+            (4, 'ID', date '1980-01-01', true, 'RETAIL', 'INDIVIDUAL', null),
+            (5, 'ID', date '1980-01-01', null, 'RETAIL', 'INDIVIDUAL', null),
+            (6, 'ID', date '1980-01-01', false, 'COMMERCIAL', 'INDIVIDUAL', null),
+            (7, 'ID', date '1980-01-01', false, 'RETAIL', 'CORPORATE', null),
+            (8, 'ID', date '1980-01-01', false, 'RETAIL', 'INDIVIDUAL', date '2025-01-31'),
+            (9, 'ID', date '1980-01-01', false, 'RETAIL', 'INDIVIDUAL', date '2025-02-01'),
+            (10, 'ID', date '1980-01-01', false, ' retail ', 'shell_company', null),
+            (11, 'ID', null, false, 'RETAIL', 'INDIVIDUAL', null),
+            (12, '  ', date '1980-01-01', false, 'RETAIL', 'INDIVIDUAL', null)
+          ) as c(customer_id, real_id, date_of_birth, deceased_indicator, bank_sector, customer_type, customer_exit_date)
+    expect:
+      rows:
+        - {customer_id: 1, is_retail_customer: true, customer_eligibility_reason: ELIGIBLE}
+        - {customer_id: 2, is_retail_customer: false, customer_eligibility_reason: UNDERAGE_OR_UNKNOWN}
+        - {customer_id: 3, is_retail_customer: false, customer_eligibility_reason: MISSING_REAL_ID}
+        - {customer_id: 4, is_retail_customer: false, customer_eligibility_reason: DECEASED_OR_UNKNOWN}
+        - {customer_id: 5, is_retail_customer: false, customer_eligibility_reason: DECEASED_OR_UNKNOWN}
+        - {customer_id: 6, is_retail_customer: false, customer_eligibility_reason: NON_RETAIL_OR_UNKNOWN}
+        - {customer_id: 7, is_retail_customer: false, customer_eligibility_reason: INELIGIBLE_TYPE}
+        - {customer_id: 8, is_retail_customer: false, customer_eligibility_reason: EXITED}
+        - {customer_id: 9, is_retail_customer: true, customer_eligibility_reason: ELIGIBLE}
+        - {customer_id: 10, is_retail_customer: true, customer_eligibility_reason: ELIGIBLE}
+        - {customer_id: 11, is_retail_customer: false, customer_eligibility_reason: UNDERAGE_OR_UNKNOWN}
+        - {customer_id: 12, is_retail_customer: false, customer_eligibility_reason: MISSING_REAL_ID}
+
+  - name: holding_activity_rules_and_boundaries
+    model: int_product_holding_status
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('int_unified_holdings')
+        format: sql
+        rows: |
+          select * from (values
+            ('deposit_cutoff', 'CURRENT_ACCOUNT', true, true, false, 'ACTIVE', 0, null, null, null, date '2024-01-31'),
+            ('savings_balance', 'SAVINGS', true, true, false, 'DORMANT', 1, null, null, null, date '2024-01-30'),
+            ('savings_old', 'SAVINGS', true, true, false, 'INACTIVE', 0, null, null, null, date '2024-01-30'),
+            ('deposit_future', 'CURRENT_ACCOUNT', true, true, false, 'ACTIVE', 0, null, null, null, date '2025-02-01'),
+            ('mortgage_positive', 'MORTGAGE', true, true, false, 'ACTIVE', 1, null, null, null, null),
+            ('mortgage_zero', 'MORTGAGE', true, true, false, 'ACTIVE', 0, null, null, null, null),
+            ('personal_positive', 'PERSONAL_LOAN', true, false, false, 'ACTIVE', 1, null, null, null, null),
+            ('personal_negative', 'PERSONAL_LOAN', true, false, false, 'ACTIVE', -1, null, null, null, null),
+            ('wallet_recent', 'EWALLET', true, false, false, 'ACTIVE', 0, null, null, null, date '2024-01-31'),
+            ('wallet_balance_only', 'EWALLET', true, false, false, 'ACTIVE', 99, null, null, null, date '2024-01-30'),
+            ('card_recent', 'CREDIT_CARD', true, false, false, 'ACTIVE', 0, null, null, null, date '2025-01-31'),
+            ('card_no_activity', 'CREDIT_CARD', true, false, false, 'ACTIVE', 99, null, null, null, null),
+            ('pension', 'PENSION', true, false, false, 'DORMANT', 0, null, null, null, null),
+            ('bond_matures_today', 'BOND', true, true, false, 'ACTIVE', 0, 1, date '2025-01-31', null, null),
+            ('bond_matured', 'BOND', true, true, false, 'ACTIVE', 0, 1, date '2025-01-30', null, null),
+            ('bond_zero', 'BOND', true, true, false, 'ACTIVE', 0, 0, date '2025-02-01', null, null),
+            ('structure', 'STRUCTURED_PRODUCT', true, true, false, 'ACTIVE', 0, 1, date '2025-02-01', null, null),
+            ('equity', 'EQUITY', true, true, false, 'ACTIVE', 0, 1, null, null, null),
+            ('equity_negative', 'EQUITY', true, true, false, 'ACTIVE', 0, -1, null, null, null),
+            ('trust', 'UNIT_TRUST', true, true, false, 'ACTIVE', 0, 1, null, null, null),
+            ('trust_unknown_value', 'UNIT_TRUST', true, true, false, 'ACTIVE', 0, null, null, null, null),
+            ('life_today', 'LIFE_INSURANCE', true, true, false, 'ACTIVE', 0, null, date '2025-01-31', 'ACTIVE', null),
+            ('life_expired', 'LIFE_INSURANCE', true, true, false, 'ACTIVE', 0, null, date '2025-01-30', 'ACTIVE', null),
+            ('life_lapsed', 'LIFE_INSURANCE', true, true, false, 'ACTIVE', 0, null, date '2025-02-01', 'LAPSED', null),
+            ('general', 'GENERAL_INSURANCE', true, true, false, 'ACTIVE', 0, null, date '2025-02-01', 'ACTIVE', null),
+            ('general_no_maturity', 'GENERAL_INSURANCE', true, true, false, 'ACTIVE', 0, null, null, 'ACTIVE', null),
+            ('closed', 'PENSION', true, false, false, 'CLOSED', 0, null, null, null, null),
+            ('joint_disallowed', 'PENSION', true, false, true, 'ACTIVE', 0, null, null, null, null),
+            ('joint_allowed', 'PENSION', true, true, true, 'ACTIVE', 0, null, null, null, null),
+            ('inactive_product', 'PENSION', false, true, false, 'ACTIVE', 0, null, null, null, null),
+            ('unknown_product', 'PENSION', null, true, false, 'ACTIVE', 0, null, null, null, null),
+            ('unknown_joint', 'PENSION', true, true, null, 'ACTIVE', 0, null, null, null, null),
+            ('unsupported', 'TIME_DEPOSIT', true, true, false, 'ACTIVE', 100, null, null, null, null)
+          ) as h(holding_id, product_sub_type, product_is_active, joint_allowed, is_joint,
+                 account_status, balance, market_value, maturity_date, policy_status, last_customer_transaction_date)
+    expect:
+      rows:
+        - {holding_id: deposit_cutoff, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: savings_balance, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: savings_old, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: deposit_future, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: mortgage_positive, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: mortgage_zero, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: personal_positive, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: personal_negative, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: wallet_recent, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: wallet_balance_only, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: card_recent, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: card_no_activity, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: pension, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: bond_matures_today, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: bond_matured, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: bond_zero, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: structure, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: equity, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: equity_negative, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: trust, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: trust_unknown_value, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: life_today, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: life_expired, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: life_lapsed, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: general, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: general_no_maturity, is_eligible_holding: true, is_active_holding: false}
+        - {holding_id: closed, is_eligible_holding: false, is_active_holding: false}
+        - {holding_id: joint_disallowed, is_eligible_holding: false, is_active_holding: false}
+        - {holding_id: joint_allowed, is_eligible_holding: true, is_active_holding: true}
+        - {holding_id: inactive_product, is_eligible_holding: false, is_active_holding: false}
+        - {holding_id: unknown_product, is_eligible_holding: false, is_active_holding: false}
+        - {holding_id: unknown_joint, is_eligible_holding: false, is_active_holding: false}
+        - {holding_id: unsupported, is_eligible_holding: true, is_active_holding: false}
+
+  - name: holding_reason_codes
+    model: int_product_holding_status
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('int_unified_holdings')
+        format: sql
+        rows: |
+          select * from (values
+            ('recent', 'CURRENT_ACCOUNT', true, true, false, 'ACTIVE', 0, null, null, null, date '2024-01-31'),
+            ('balance', 'SAVINGS', true, true, false, 'ACTIVE', 1, null, null, null, null),
+            ('joint', 'PENSION', true, false, true, 'ACTIVE', 0, null, null, null, null),
+            ('closed', 'PENSION', true, false, false, 'CLOSED', 0, null, null, null, null),
+            ('unknown_joint', 'PENSION', true, true, null, 'ACTIVE', 0, null, null, null, null),
+            ('unsupported', 'TIME_DEPOSIT', true, true, false, 'ACTIVE', 1, null, null, null, null)
+          ) as h(holding_id, product_sub_type, product_is_active, joint_allowed, is_joint,
+                 account_status, balance, market_value, maturity_date, policy_status, last_customer_transaction_date)
+    expect:
+      rows:
+        - {holding_id: recent, holding_eligibility_reason: ELIGIBLE, activity_reason: RECENT_CUSTOMER_TRANSACTION}
+        - {holding_id: balance, holding_eligibility_reason: ELIGIBLE, activity_reason: POSITIVE_BALANCE}
+        - {holding_id: joint, holding_eligibility_reason: JOINT_NOT_ALLOWED, activity_reason: INELIGIBLE_HOLDING}
+        - {holding_id: closed, holding_eligibility_reason: INELIGIBLE_ACCOUNT_STATUS, activity_reason: INELIGIBLE_HOLDING}
+        - {holding_id: unknown_joint, holding_eligibility_reason: UNKNOWN_OWNERSHIP_TYPE, activity_reason: INELIGIBLE_HOLDING}
+        - {holding_id: unsupported, holding_eligibility_reason: ELIGIBLE, activity_reason: UNSUPPORTED_PRODUCT}
+
+  - name: joint_owners_and_qualifying_transactions
+    model: int_unified_holdings
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('stg_accounts')
+        format: sql
+        rows: |
+          select 10 as account_number, 101 as product_code, 'ACTIVE' as account_status,
+                 true as joint_account_indicator, 0 as balance, 'HKD' as currency_code,
+                 null as market_value, null as maturity_date, null as policy_status
+      - input: ref('stg_account_ownership')
+        format: sql
+        rows: |
+          select * from (values
+            (10, 1, 'PRIMARY_OWNER', date '2020-01-01', null),
+            (10, 2, 'JOINT_OWNER', date '2020-01-01', null),
+            (10, 3, 'BENEFICIARY', date '2020-01-01', null),
+            (10, 4, 'JOINT_OWNER', date '2020-01-01', date '2025-01-31'),
+            (10, 5, 'JOINT_OWNER', date '2025-02-01', null)
+          ) as o(account_number, customer_id, ownership_role, account_open_date, account_close_date)
+      - input: ref('stg_transactions')
+        format: sql
+        rows: |
+          select * from (values
+            (10, timestamp '2024-01-31 12:00:00', true, 'POSTED'),
+            (10, timestamp '2024-12-01 12:00:00', false, 'POSTED'),
+            (10, timestamp '2024-12-02 12:00:00', true, 'REVERSED'),
+            (10, timestamp '2025-02-01 12:00:00', true, 'POSTED')
+          ) as t(account_number, transaction_timestamp, customer_initiated_indicator, transaction_status)
+      - input: ref('stg_wallet_accounts')
+        format: sql
+        rows: |
+          select 20 as wallet_account_id, 30 as wallet_customer_id, 105 as product_code,
+                 'ACTIVE' as account_status, 500 as ledger_balance, 'HKD' as currency_code
+      - input: ref('stg_wallet_customers')
+        format: sql
+        rows: |
+          select 30 as wallet_customer_id, 1 as customer_id
+      - input: ref('stg_wallet_transactions')
+        format: sql
+        rows: |
+          select * from (values
+            (20, timestamp '2024-01-30 12:00:00', true, 'COMPLETED'),
+            (20, timestamp '2024-12-01 12:00:00', true, 'FAILED'),
+            (20, timestamp '2024-12-02 12:00:00', false, 'COMPLETED'),
+            (20, timestamp '2025-02-01 12:00:00', true, 'COMPLETED')
+          ) as t(wallet_account_id, transaction_timestamp, customer_initiated_indicator, transaction_status)
+      - input: ref('stg_products')
+        format: sql
+        rows: |
+          select * from (values
+            (101, 'Current', 'DEPOSIT', 'CURRENT_ACCOUNT', true, true),
+            (105, 'Wallet', 'EWALLET', 'EWALLET', true, false)
+          ) as p(product_code, product_name, product_family, product_sub_type, active_indicator, joint_allowed_indicator)
+    expect:
+      rows:
+        - {customer_id: 1, source_system: BANK, holding_id: '10', last_customer_transaction_date: '2024-01-31'}
+        - {customer_id: 2, source_system: BANK, holding_id: '10', last_customer_transaction_date: '2024-01-31'}
+        - {customer_id: 1, source_system: EWALLET, holding_id: '20', last_customer_transaction_date: '2024-01-30'}
+
+  - name: customer_mart_includes_inactive_and_excludes_ineligible
+    model: dim_retail_customers
+    overrides:
+      vars: {as_of_date: '2025-01-31'}
+    given:
+      - input: ref('int_customer_eligibility')
+        format: sql
+        rows: |
+          select * from (values
+            (1, 'ID1', 'A', 'One', 'INDIVIDUAL', 'HK', date '2020-01-01', true),
+            (2, 'ID2', 'B', 'Two', 'INDIVIDUAL', 'HK', date '2020-01-01', true),
+            (3, 'ID3', 'C', 'Three', 'CORPORATE', 'HK', date '2020-01-01', false)
+          ) as c(customer_id, real_id, first_name, last_name, customer_type,
+                 country_of_residence, customer_join_date, is_retail_customer)
+      - input: ref('fct_customer_product_holdings')
+        format: sql
+        rows: |
+          select * from (values
+            (1, true, true, 'DEPOSIT'),
+            (1, true, true, 'EWALLET'),
+            (1, false, false, 'CARD'),
+            (3, true, true, 'PENSION')
+          ) as h(customer_id, is_eligible_holding, is_active_holding, product_family)
+    expect:
+      rows:
+        - {customer_id: 1, eligible_holding_count: 2, active_holding_count: 2, active_product_family_count: 2, is_active_customer: true}
+        - {customer_id: 2, eligible_holding_count: 0, active_holding_count: 0, active_product_family_count: 0, is_active_customer: false}

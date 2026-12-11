@@ -1,0 +1,92 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "wallet_account_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Unique identifier for the e-wallet account or stored-value purse"
+    },
+    {
+        "name": "wallet_customer_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Foreign key linking to raw_ewallet_customer"
+    },
+    {
+        "name": "product_code",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Wallet product identifier linking to ref_product"
+    },
+    {
+        "name": "currency_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 4217 3-letter currency code of the wallet balance"
+    },
+    {
+        "name": "available_balance",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Funds immediately available for spending or transfer"
+    },
+    {
+        "name": "ledger_balance",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Total posted balance including held or pending authorizations"
+    },
+    {
+        "name": "held_balance",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Funds temporarily reserved for pending transactions or holds"
+    },
+    {
+        "name": "daily_spend_limit",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Maximum allowed outbound spend per day in wallet currency"
+    },
+    {
+        "name": "monthly_balance_limit",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Maximum stored-value cap allowed on the wallet account"
+    },
+    {
+        "name": "account_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Wallet account state (e.g., ACTIVE, DORMANT, INACTIVE, CLOSED, SUSPENDED)"
+    },
+    {
+        "name": "linked_bank_account_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether a funding bank account or debit card is linked"
+    },
+    {
+        "name": "open_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the e-wallet account was opened"
+    },
+    {
+        "name": "close_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the e-wallet account was closed, if applicable"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]

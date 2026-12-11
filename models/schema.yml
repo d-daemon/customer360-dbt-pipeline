@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Latest customer snapshot on or before the assessment date.
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+  - name: stg_accounts
+    description: Latest bank account snapshot on or before the assessment date.
+    columns:
+      - name: account_number
+        data_tests: [not_null, unique]
+      - name: product_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_code
+  - name: stg_account_ownership
+    description: Latest ownership record per account and customer.
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: account_number
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_number
+  - name: stg_products
+    description: Product catalog versions effective on the assessment date.
+    columns:
+      - name: product_code
+        data_tests: [not_null, unique]
+  - name: stg_transactions
+    description: Latest bank transaction versions on or before the assessment date.
+    columns:
+      - name: transaction_id
+        data_tests: [not_null, unique]
+      - name: account_number
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_number
+  - name: stg_wallet_customers
+    description: Latest wallet-to-bank customer mappings.
+    columns:
+      - name: wallet_customer_id
+        data_tests: [not_null, unique]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+  - name: stg_wallet_accounts
+    description: Latest wallet account snapshots.
+    columns:
+      - name: wallet_account_id
+        data_tests: [not_null, unique]
+      - name: wallet_customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_wallet_customers')
+                field: wallet_customer_id
+      - name: product_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_code
+  - name: stg_wallet_transactions
+    description: Latest wallet transaction versions on or before the assessment date.
+    columns:
+      - name: wallet_transaction_id
+        data_tests: [not_null, unique]
+      - name: wallet_account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_wallet_accounts')
+                field: wallet_account_id
+  - name: int_customer_eligibility
+    description: All assessed customers, including exclusions and their first failing rule.
+    columns:
+      - name: customer_eligibility_reason
+        description: First failing customer rule, or ELIGIBLE.
+        data_tests: [not_null]
+      - name: is_retail_customer
+        data_tests: [not_null]
+  - name: int_unified_holdings
+    description: One bank or wallet holding per owner, enriched with product and qualifying transaction information.
+  - name: int_product_holding_status
+    description: Holding eligibility and domain-specific activity decisions, including reason codes.
+  - name: fct_customer_product_holdings
+    description: >
+      Auditable customer-owner by source-system and holding grain. Includes ineligible
+      customers and holdings; consumers can filter using the explicit flags.
+    columns:
+      - name: customer_id
+        data_tests: [not_null]
+      - name: source_system
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BANK', 'EWALLET']
+      - name: holding_id
+        data_tests: [not_null]
+      - name: is_eligible_holding
+        data_tests: [not_null]
+      - name: is_active_holding
+        data_tests: [not_null]
+      - name: holding_eligibility_reason
+        description: First failing product-holding rule, or ELIGIBLE.
+      - name: activity_reason
+        description: The activity rule satisfied or the reason the holding is not active.
+      - name: last_customer_transaction_date
+        description: Most recent qualifying posted or completed customer-initiated transaction on the holding, through the assessment date.
+  - name: dim_retail_customers
+    description: >
+      One row per eligible retail banking and wealth customer, including those
+      without holdings. Active means at least one active eligible holding.
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+      - name: real_id
+        data_tests: [not_null]
+      - name: is_active_customer
+        description: True when the customer has at least one active eligible holding.
+        data_tests: [not_null]
+      - name: active_holding_count
+        description: Count of active eligible holdings, including each joint owner.

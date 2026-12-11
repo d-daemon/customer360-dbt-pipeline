@@ -1,0 +1,92 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Foreign key linking to raw_customer"
+    },
+    {
+        "name": "account_number",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Unique account identifier"
+    },
+    {
+        "name": "product_code",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Identifier for the banking product associated with the account"
+    },
+    {
+        "name": "account_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Current status of the account (e.g., ACTIVE, DORMANT, INACTIVE, CLOSED, SUSPENDED)"
+    },
+    {
+        "name": "account_open_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the account was opened"
+    },
+    {
+        "name": "account_close_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the account was closed, if applicable"
+    },
+    {
+        "name": "joint_account_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether the account is a joint account"
+    },
+    {
+        "name": "primary_customer_id",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Customer ID of the primary account holder"
+    },
+    {
+        "name": "balance",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Current balance of the account"
+    },
+    {
+        "name": "market_value",
+        "type": "NUMERIC",
+        "mode": "NULLABLE",
+        "description": "Market value of an investment holding in account currency"
+    },
+    {
+        "name": "maturity_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Maturity date of an investment or insurance policy"
+    },
+    {
+        "name": "policy_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Insurance policy status, distinct from the account status"
+    },
+    {
+        "name": "currency_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 4217 3-letter currency code (e.g., HKD, USD)"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]

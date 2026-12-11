@@ -1,0 +1,86 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Unique internal identifier for the customer"
+    },
+    {
+        "name": "real_id",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "External or real-world customer identifier (e.g., national ID or KYC reference)"
+    },
+    {
+        "name": "first_name",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Fictional given name used in the demonstration"
+    },
+    {
+        "name": "last_name",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Fictional family name used in the demonstration"
+    },
+    {
+        "name": "customer_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Customer entity type (e.g., INDIVIDUAL, SHELL_COMPANY, CORPORATE, SME)"
+    },
+    {
+        "name": "bank_sector",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Banking segment or business sector (e.g., Retail, Commercial, Private)"
+    },
+    {
+        "name": "customer_join_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the customer first onboarded with the bank"
+    },
+    {
+        "name": "customer_exit_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the customer exited or closed their relationship with the bank"
+    },
+    {
+        "name": "date_of_birth",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Customer's date of birth (for individual customers)"
+    },
+    {
+        "name": "deceased_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether the customer is deceased"
+    },
+    {
+        "name": "country_of_residence",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 3166-1 alpha-2 or alpha-3 country code of primary residence"
+    },
+    {
+        "name": "country_of_citizenship",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 3166-1 alpha-2 or alpha-3 country code of citizenship or incorporation"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]

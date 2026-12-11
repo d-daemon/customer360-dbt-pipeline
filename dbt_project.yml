@@ -1,0 +1,86 @@
+name: customer360
+
+config-version: 2
+version: "1.0.0"
+
+profile: customer360
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  customer360:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  customer360:
+    +schema: raw
+    raw_customer:
+      +column_types:
+        image_date: date
+        customer_id: integer
+        real_id: varchar
+        customer_join_date: date
+        customer_exit_date: date
+        date_of_birth: date
+        deceased_indicator: boolean
+    raw_account:
+      +column_types:
+        image_date: date
+        customer_id: integer
+        account_number: integer
+        product_code: integer
+        account_open_date: date
+        account_close_date: date
+        joint_account_indicator: boolean
+        primary_customer_id: integer
+        balance: decimal(18,2)
+        market_value: decimal(18,2)
+        maturity_date: date
+    raw_account_ownership:
+      +column_types:
+        image_date: date
+        customer_id: integer
+        account_number: integer
+        account_open_date: date
+        account_close_date: date
+        primary_owner_indicator: boolean
+    raw_transaction:
+      +column_types:
+        image_date: date
+        account_number: integer
+        customer_id: integer
+        transaction_timestamp: timestamp
+        customer_initiated_indicator: boolean
+    raw_ewallet_customer:
+      +column_types:
+        image_date: date
+        wallet_customer_id: integer
+        customer_id: integer
+    raw_ewallet_account:
+      +column_types:
+        image_date: date
+        wallet_account_id: integer
+        wallet_customer_id: integer
+        product_code: integer
+        ledger_balance: decimal(18,2)
+    raw_ewallet_transaction:
+      +column_types:
+        image_date: date
+        wallet_account_id: integer
+        transaction_timestamp: timestamp
+        customer_initiated_indicator: boolean
+    ref_product:
+      +column_types:
+        product_code: integer
+        joint_allowed_indicator: boolean
+        active_indicator: boolean
+        effective_from_date: date
+        effective_to_date: date

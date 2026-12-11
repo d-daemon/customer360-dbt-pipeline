@@ -1,0 +1,74 @@
+[
+    {
+        "name": "product_code",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Unique product identifier matching product_code in account and transaction tables"
+    },
+    {
+        "name": "product_name",
+        "type": "STRING",
+        "mode": "REQUIRED",
+        "description": "Official display or catalog name of the banking or wallet product"
+    },
+    {
+        "name": "product_family",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "High-level product group (e.g., DEPOSIT, LENDING, CARD, INVESTMENT, EWALLET)"
+    },
+    {
+        "name": "product_sub_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Specific product sub-type (e.g., CURRENT_ACCOUNT, SAVINGS, TIME_DEPOSIT, CREDIT_CARD, PERSONAL_LOAN)"
+    },
+    {
+        "name": "bank_sector",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Target business segment (e.g., Retail, Commercial, Private, All)"
+    },
+    {
+        "name": "interest_bearing_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether balances or loans under this product accrue interest"
+    },
+    {
+        "name": "joint_allowed_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether joint ownership is permitted for this product"
+    },
+    {
+        "name": "active_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether the product code is active for holding eligibility; not a new-origination flag"
+    },
+    {
+        "name": "launch_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the product was first launched or made available"
+    },
+    {
+        "name": "discontinue_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the product was discontinued or closed to new accounts, if applicable"
+    },
+    {
+        "name": "effective_from_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Start date for this version of the reference record if tracking SCD Type 2 history"
+    },
+    {
+        "name": "effective_to_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "End date for this version of the reference record (null if currently active)"
+    }
+]

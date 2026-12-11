@@ -1,0 +1,80 @@
+[
+    {
+        "name": "image_date",
+        "type": "DATE",
+        "mode": "REQUIRED",
+        "description": "Snapshot or batch processing date"
+    },
+    {
+        "name": "wallet_customer_id",
+        "type": "INTEGER",
+        "mode": "REQUIRED",
+        "description": "Unique internal identifier for the e-wallet customer"
+    },
+    {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "Linked core banking customer ID if the wallet is connected to a bank profile"
+    },
+    {
+        "name": "kyc_tier",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "E-wallet verification tier (e.g., TIER_1_BASIC, TIER_2_ID_VERIFIED, TIER_3_FULL)"
+    },
+    {
+        "name": "kyc_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Identity verification status (e.g., PENDING, VERIFIED, REJECTED, EXPIRED)"
+    },
+    {
+        "name": "wallet_customer_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "Customer profile status (e.g., ACTIVE, SUSPENDED, FROZEN, CLOSED)"
+    },
+    {
+        "name": "onboarding_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the customer registered for the e-wallet"
+    },
+    {
+        "name": "closure_date",
+        "type": "DATE",
+        "mode": "NULLABLE",
+        "description": "Date the e-wallet customer profile closed, if applicable"
+    },
+    {
+        "name": "country_code",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "ISO 3166-1 alpha-2 or alpha-3 country code of registration or residence"
+    },
+    {
+        "name": "phone_verified_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether the registered mobile number is verified"
+    },
+    {
+        "name": "email_verified_indicator",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "Indicates whether the registered email address is verified"
+    },
+    {
+        "name": "risk_rating",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "AML or fraud risk rating (e.g., LOW, MEDIUM, HIGH)"
+    },
+    {
+        "name": "last_ingestion_timestamp",
+        "type": "TIMESTAMP",
+        "mode": "NULLABLE",
+        "description": "Timestamp of the last ingestion for this record"
+    }
+]
